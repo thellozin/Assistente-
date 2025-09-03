@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Assistente Financeiro</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
+    h2 { margin-top: 20px; }
+    .box { background: #fff; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+    input, button { margin: 5px 0; padding: 8px; }
+    button { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>📊 Meu Assistente Financeiro</h1>
+
+  <div class="box">
+    <h2>💰 Renda</h2>
+    <input id="renda" type="number" placeholder="Digite sua renda mensal">
+    <button onclick="salvarRenda()">Salvar Renda</button>
+    <p id="mostrarRenda"></p>
+  </div>
+
+  <div class="box">
+    <h2>📉 Despesas</h2>
+    <input id="despesaNome" type="text" placeholder="Nome da despesa">
+    <input id="despesaValor" type="number" placeholder="Valor">
+    <button onclick="adicionarDespesa()">Adicionar</button>
+    <ul id="listaDespesas"></ul>
+  </div>
+
+  <div class="box">
+    <h2>🔔 Lembretes</h2>
+    <input id="lembrete" type="text" placeholder="Digite seu lembrete">
+    <button onclick="adicionarLembrete()">Adicionar</button>
+    <ul id="listaLembretes"></ul>
+  </div>
+
+  <div class="box">
+    <h2>📊 Resumo</h2>
+    <p id="resumo"></p>
+  </div>
+
+  <script>
+    // Carregar dados salvos
+    window.onload = () => {
+      mostrarRenda();
+      mostrarDespesas();
+      mostrarLembretes();
+      calcularResumo();
+    };
+
+    function salvarRenda() {
+      let renda = document.getElementById("renda").value;
+      localStorage.setItem("renda", renda);
+      mostrarRenda();
+      calcularResumo();
+    }
+
+    function mostrarRenda() {
+      let renda = localStorage.getItem("renda") || 0;
+      document.getElementById("mostrarRenda").innerText = "Sua renda: R$ " + renda;
+    }
+
+    function adicionarDespesa() {
+      let nome = document.getElementById("despesaNome").value;
+      let valor = parseFloat(document.getElementById("despesaValor").value);
+      if (!nome || isNaN(valor)) return;
+      let despesas = JSON.parse(localStorage.getItem("despesas")) || [];
+      despesas.push({ nome, valor });
+      localStorage.setItem("despesas", JSON.stringify(despesas));
+      mostrarDespesas();
+      calcularResumo();
+    }
+
+    function mostrarDespesas() {
+      let despesas = JSON.parse(localStorage.getItem("despesas")) || [];
+      let lista = document.getElementById("listaDespesas");
+      lista.innerHTML = "";
+      despesas.forEach((d, i) => {
+        lista.innerHTML += `<li>${d.nome} - R$ ${d.valor} <button onclick="removerDespesa(${i})">❌</button></li>`;
+      });
+    }
+
+    function removerDespesa(i) {
+      let despesas = JSON.parse(localStorage.getItem("despesas")) || [];
+      despesas.splice(i, 1);
+      localStorage.setItem("despesas", JSON.stringify(despesas));
+      mostrarDespesas();
+      calcularResumo();
+    }
+
+    function adicionarLembrete() {
+      let lembrete = document.getElementById("lembrete").value;
+      if (!lembrete) return;
+      let lembretes = JSON.parse(localStorage.getItem("lembretes")) || [];
+      lembretes.push(lembrete);
+      localStorage.setItem("lembretes", JSON.stringify(lembretes));
+      mostrarLembretes();
+    }
+
+    function mostrarLembretes() {
+      let lembretes = JSON.parse(localStorage.getItem("lembretes")) || [];
+      let lista = document.getElementById("listaLembretes");
+      lista.innerHTML = "";
+      lembretes.forEach((l, i) => {
+        lista.innerHTML += `<li>${l} <button onclick="removerLembrete(${i})">❌</button></li>`;
+      });
+    }
+
+    function removerLembrete(i) {
+      let lembretes = JSON.parse(localStorage.getItem("lembretes")) || [];
+      lembretes.splice(i, 1);
+      localStorage.setItem("lembretes", JSON.stringify(lembretes));
+      mostrarLembretes();
+    }
+
+    function calcularResumo() {
+      let renda = parseFloat(localStorage.getItem("renda")) || 0;
+      let despesas = JSON.parse(localStorage.getItem("despesas")) || [];
+      let totalDespesas = despesas.reduce((acc, d) => acc + d.valor, 0);
+      let saldo = renda - totalDespesas;
+      document.getElementById("resumo").innerText =
+        `Total de despesas: R$ ${totalDespesas} | Saldo: R$ ${saldo}`;
+    }
+  </script>
+</body>
+</html>
